@@ -1,4 +1,5 @@
 import { loadWorkspace, saveWorkspace } from './store.js'
+import { summarizeWorkspace } from './summary.js'
 
 const el = id => document.getElementById(id)
 const escapeHTML = text => String(text).replace(/[&<>"']/g, char => ({
@@ -74,10 +75,20 @@ function actions(type, item) {
 function options(selected) {
   return data.projects.map(p => '<option value="'+escapeHTML(p.id)+'" '+(p.id===selected?'selected':'')+'>'+escapeHTML(p.name)+'</option>').join('')
 }
+function renderSummary() {
+  const summary = summarizeWorkspace(data)
+  el('summary').innerHTML =
+    '<div class="summary-item"><small>Proyectos activos</small><strong>'+summary.projectCount+'</strong></div>'+
+    '<div class="summary-item"><small>Horas registradas vs. presupuesto</small><strong>'+duration(summary.totalMinutes)+' de '+summary.totalBudgetHours+' h</strong></div>'+
+    '<div class="summary-item summary-progress"><div class="line"><small>Uso global</small><strong>'+summary.percent+' %</strong></div>'+
+      '<div class="track"><div class="tone-'+summary.tone+'" style="width:'+Math.min(100,summary.percent)+'%"></div></div></div>'+
+    '<div class="summary-status"><span class="status-pill tone-'+summary.tone+'">'+escapeHTML(summary.status)+'</span></div>'
+}
 function render() {
   el('today').textContent = today.toLocaleDateString('es-EC',{dateStyle:'full'})
   el('addSession').disabled = !data.projects.length
   el('filter').innerHTML = '<option value="">Todos los proyectos</option>'+options(el('filter').value)
+  renderSummary()
   el('projects').innerHTML = data.projects.map(p => {
     const used = total(forProject(p.id))
     const percent = Math.round(100*used/(60*p.budget))

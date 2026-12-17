@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { validate } from './server/domain.mjs'
+import { summarizeWorkspace } from './summary.js'
 
 function calcularPorcentajeUsado(workspace, projectId) {
   const proyecto = workspace.projects.find(p => p.id === projectId)
@@ -108,5 +109,66 @@ test('El dominio rechaza sesiones y proyectos fuera de las reglas y acepta los l
       projects: [{ ...baseProject, budget: 0.4 }],
       sessions: []
     })
+  )
+})
+
+test('El resumen global calcula proyectos activos, porcentaje usado y estado del presupuesto', () => {
+  assert.deepEqual(summarizeWorkspace({ projects: [], sessions: [] }), {
+    projectCount: 0,
+    totalMinutes: 0,
+    totalBudgetHours: 0,
+    percent: 0,
+    status: 'Sin presupuesto',
+    tone: 'neutral'
+  })
+
+  const projects = [
+    { id: 'p1', name: 'Backend', budget: 6, color: '#188775' },
+    { id: 'p2', name: 'Frontend', budget: 4, color: '#8e74ce' }
+  ]
+
+  assert.deepEqual(
+    summarizeWorkspace({
+      projects,
+      sessions: [{ id: 's1', projectId: 'p1', minutes: 180, note: 'API', date: '2026-12-16' }]
+    }),
+    {
+      projectCount: 2,
+      totalMinutes: 180,
+      totalBudgetHours: 10,
+      percent: 30,
+      status: 'En meta',
+      tone: 'ok'
+    }
+  )
+
+  assert.deepEqual(
+    summarizeWorkspace({
+      projects,
+      sessions: [{ id: 's2', projectId: 'p1', minutes: 480, note: 'Sprint', date: '2026-12-16' }]
+    }),
+    {
+      projectCount: 2,
+      totalMinutes: 480,
+      totalBudgetHours: 10,
+      percent: 80,
+      status: 'Cerca del límite',
+      tone: 'warn'
+    }
+  )
+
+  assert.deepEqual(
+    summarizeWorkspace({
+      projects,
+      sessions: [{ id: 's3', projectId: 'p2', minutes: 660, note: 'Entrega', date: '2026-12-16' }]
+    }),
+    {
+      projectCount: 2,
+      totalMinutes: 660,
+      totalBudgetHours: 10,
+      percent: 110,
+      status: 'Presupuesto excedido',
+      tone: 'danger'
+    }
   )
 })

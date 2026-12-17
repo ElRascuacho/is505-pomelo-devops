@@ -24,11 +24,28 @@ nav { min-height:76px; gap:30px }
 nav a { color:#e1ece4; text-decoration:none; font-weight:500; font-size:14px }
 nav a:hover { color:var(--lime) }
 nav .brand { font-size:25px; color:#fff; font-weight:700; letter-spacing:-1.1px; margin-right:18px; gap:9px }
+.version-badge { font-size:12px; font-weight:600; color:#103f37; background:var(--lime); padding:4px 10px; border-radius:999px; letter-spacing:.01em; white-space:nowrap }
 nav .timer { margin-left:auto; border:1px solid #578173; padding:9px 15px; border-radius:24px; gap:8px; color:#ecffd6 }
 nav .timer:hover { background:#2e564c }
 main { padding:36px 0 24px }
 .heading,.line { justify-content:space-between }
-.heading { margin-bottom:26px; flex-wrap:wrap }
+.heading { margin-bottom:20px; flex-wrap:wrap }
+.summary { display:grid; grid-template-columns:auto 1.2fr 1.2fr auto; gap:18px 24px; align-items:center; margin-bottom:20px; padding:18px 24px; border-left:5px solid var(--forest) }
+.summary-item small { display:block; color:var(--muted); font-size:12px }
+.summary-item strong { display:block; font-size:20px; font-weight:680; letter-spacing:-.5px; color:var(--ink); margin-top:2px }
+.summary-progress .line { margin-bottom:6px }
+.summary-progress strong { font-size:16px; margin-top:0 }
+.summary-progress .track { margin:0; height:8px }
+.summary-progress .track .tone-ok { background:#188775 }
+.summary-progress .track .tone-warn { background:#d97706 }
+.summary-progress .track .tone-danger { background:#b42318 }
+.summary-progress .track .tone-neutral { background:#94a3b8 }
+.summary-status { justify-self:end }
+.status-pill { display:inline-flex; align-items:center; padding:6px 13px; border-radius:999px; font-size:13px; font-weight:650; white-space:nowrap }
+.status-pill.tone-ok { background:#e3f5ee; color:#0f5c47 }
+.status-pill.tone-warn { background:#fef3c7; color:#92400e }
+.status-pill.tone-danger { background:#fee4e2; color:#912018 }
+.status-pill.tone-neutral { background:#edf1ee; color:var(--muted) }
 .tag { font-size:14px; color:var(--muted) }
 .tag::first-letter { text-transform:uppercase }
 h1,h2 { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; line-height:1.18 }
@@ -94,6 +111,8 @@ input[type=color] { padding:3px }
   .row { gap:10px }
 }
 @media(max-width:900px) {
+  .summary { grid-template-columns:repeat(2,minmax(0,1fr)); padding:16px 20px }
+  .summary-status { justify-self:start }
   .grid { grid-template-columns:1fr }
   #projects { max-height:none }
   .row { grid-template-columns:100px 1fr 1.4fr 80px; gap:8px }
@@ -102,6 +121,7 @@ input[type=color] { padding:3px }
   #totals { flex-basis:100% }
 }
 @media(max-width:640px) {
+  .summary { grid-template-columns:1fr; gap:12px; margin-bottom:14px }
   nav { gap:8px 24px; flex-wrap:wrap; padding:14px 0 }
   nav .brand { font-size:21px; margin-right:0 }
   nav .timer { order:1; padding:8px 10px; font-size:13px }
